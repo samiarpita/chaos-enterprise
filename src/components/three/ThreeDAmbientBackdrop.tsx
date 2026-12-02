@@ -30,25 +30,31 @@ function AmbientGeometryCluster({ themeKey, accentHex, secondaryHex }: SceneProp
 
   useFrame((state, delta) => {
     if (!groupRef.current) return;
-    const targetX = state.pointer.y * 0.28;
-    const targetY = state.pointer.x * 0.42;
+    const scrollProgress = Math.min(1, window.scrollY / 900);
+    const targetX = state.pointer.y * 0.28 + scrollProgress * 0.65;
+    const targetY = state.pointer.x * 0.42 + scrollProgress * 1.45;
 
     groupRef.current.rotation.x = THREE.MathUtils.lerp(
       groupRef.current.rotation.x,
       targetX,
-      0.04
+      0.05
     );
     groupRef.current.rotation.y = THREE.MathUtils.lerp(
       groupRef.current.rotation.y,
-      targetY + state.clock.elapsedTime * 0.08,
-      0.04
+      targetY + state.clock.elapsedTime * 0.09,
+      0.05
+    );
+    groupRef.current.position.z = THREE.MathUtils.lerp(
+      groupRef.current.position.z,
+      scrollProgress * 1.6,
+      0.05
     );
 
     if (ringRef.current) {
-      ringRef.current.rotation.z += delta * 0.22;
+      ringRef.current.rotation.z += delta * (0.24 + scrollProgress * 0.4);
     }
     if (ring2Ref.current) {
-      ring2Ref.current.rotation.x -= delta * 0.16;
+      ring2Ref.current.rotation.x -= delta * (0.18 + scrollProgress * 0.3);
     }
   });
 

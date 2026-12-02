@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { motion } from 'motion/react';
 import {
@@ -29,7 +30,7 @@ import { NEIGHBOURHOOD_PULSE_SIGNALS } from '../data/mockRetailData';
 import { PAGE_THEMES } from '../lib/pageThemes';
 import { formatBDT } from '../lib/utils';
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 type ShelfTab = 'All' | 'High' | 'Healthy';
 
@@ -49,11 +50,32 @@ export function DashboardPage() {
   useGSAP(
     () => {
       gsap.from('.dash-animate', {
-        y: 22,
+        y: 24,
         opacity: 0,
-        duration: 0.62,
-        stagger: 0.09,
+        duration: 0.6,
+        stagger: 0.08,
         ease: 'power2.out',
+      });
+
+      // Scroll-scrubbed 3D perspective unfold on stacked sections as user scrolls down
+      gsap.utils.toArray<HTMLElement>('.dash-scroll-section').forEach((section) => {
+        gsap.fromTo(
+          section,
+          { y: 45, scale: 0.95, rotateX: 6, opacity: 0.55 },
+          {
+            y: 0,
+            scale: 1,
+            rotateX: 0,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 92%',
+              end: 'top 55%',
+              scrub: 0.65,
+            },
+          }
+        );
       });
     },
     { scope: pageRef, dependencies: [activeShop.id] }
@@ -183,7 +205,7 @@ export function DashboardPage() {
       </div>
 
       {/* 3. CARD SECTION 1 (Full-Width Stacked): Quick Counter Sales & Live Shelf Stock */}
-      <div className="dash-animate relative rounded-2xl p-[1px]">
+      <div className="dash-scroll-section relative rounded-2xl p-[1px]" style={{ perspective: 1000 }}>
         <BorderBeam />
         <SpotlightCard spotlightColor={theme.spotlightRgba} className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -328,9 +350,10 @@ export function DashboardPage() {
       </div>
 
       {/* 4. CARD SECTION 2 (Stacked Below): Immediate Risk & Expiry Attention */}
+      <div className="dash-scroll-section" style={{ perspective: 1000 }}>
       <SpotlightCard
         spotlightColor="rgba(244, 63, 94, 0.16)"
-        className="dash-animate p-5 sm:p-6"
+        className="p-5 sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -409,9 +432,11 @@ export function DashboardPage() {
           ))}
         </div>
       </SpotlightCard>
+      </div>
 
       {/* 5. CARD SECTION 3 (Stacked Below): Neighbourhood Demand Pulse & Quick Feature Jump */}
-      <SpotlightCard spotlightColor={theme.spotlightRgba} className="dash-animate p-5 sm:p-6">
+      <div className="dash-scroll-section" style={{ perspective: 1000 }}>
+      <SpotlightCard spotlightColor={theme.spotlightRgba} className="p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
@@ -491,6 +516,7 @@ export function DashboardPage() {
           </button>
         </div>
       </SpotlightCard>
+      </div>
     </div>
   );
 }

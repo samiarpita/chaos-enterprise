@@ -1,5 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -19,8 +21,11 @@ import { useShop } from '../../context/ShopContext';
 import { getThemeForPath } from '../../lib/pageThemes';
 import { LivingShopBackdrop } from './LivingShopBackdrop';
 import { PulseBeaconLottie, VoiceWaveLottie } from '../ui/LottieWidgets';
+import { ScrollProgressBar } from '../ui/ScrollProgressBar';
 import { BanglaVoiceDrawer } from '../voice/BanglaVoiceDrawer';
 import { cn } from '../../lib/utils';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const ThreeDAmbientBackdrop = lazy(() =>
   import('../three/ThreeDAmbientBackdrop').then((m) => ({
@@ -52,22 +57,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pageTheme = getThemeForPath(location.pathname);
   const isShopPhotoBackdrop = location.pathname.startsWith('/dashboard');
 
-  // Smooth scrolling via Lenis across workspace pages (modals opt out via data-lenis-prevent)
+  // Smooth scrolling via Lenis synced frame-accurately with GSAP ScrollTrigger
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.1,
       smoothWheel: true,
     });
 
-    let rafId: number;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    rafId = requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       lenis.destroy();
     };
   }, []);
@@ -79,6 +85,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative min-h-screen text-slate-100">
+      <ScrollProgressBar themeKey={pageTheme.key} />
+
       {/* Grocery photo + walking shoppers ONLY on Dashboard (and Landing/Portal); live R3F 3D on all other pages */}
       {isShopPhotoBackdrop ? (
         <LivingShopBackdrop intensity="dashboard" themeKey={pageTheme.key} />

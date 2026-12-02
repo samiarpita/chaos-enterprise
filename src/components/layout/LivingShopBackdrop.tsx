@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { PAGE_THEMES, type PageThemeKey } from '../../lib/pageThemes';
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface LivingShopBackdropProps {
   intensity?: 'hero' | 'dashboard';
@@ -12,10 +13,10 @@ interface LivingShopBackdropProps {
 
 /**
  * Living Grocery Market Glass-Stage Backdrop:
- * - Clearly displays the uploaded grocery market aisle photo (/media/grocery-market-bg.jpg)
- * - Continuous ambient aisle dolly zoom + moving shoppers with paper grocery bags
- * - Mouse up/down/left/right dynamically shifts the 3D market perspective AND drives walking stride
- * - Harmonious page-themed atmospheric tint so every page feels unique yet cohesive
+ * - Uploaded grocery market aisle photo (/media/grocery-market-bg.jpg)
+ * - Continuous ambient aisle dolly + SCROLL-SCRUBBED aisle walkthrough:
+ *   scrolling down literally advances the camera & shoppers along the aisle!
+ * - Mouse up/down/left/right dynamically shifts 3D perspective & walking stride
  */
 export function LivingShopBackdrop({
   intensity = 'dashboard',
@@ -23,6 +24,7 @@ export function LivingShopBackdrop({
 }: LivingShopBackdropProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
+  const scrollZoomRef = useRef<HTMLDivElement>(null);
   const mouseShopperNearRef = useRef<HTMLDivElement>(null);
   const mouseShopperMidRef = useRef<HTMLDivElement>(null);
   const [videoReady, setVideoReady] = useState(false);
@@ -30,27 +32,40 @@ export function LivingShopBackdrop({
   const theme = PAGE_THEMES[themeKey];
   const isHero = intensity === 'hero';
 
-  // Continuous living market aisle dolly zoom
+  // Continuous living market drift + scroll-linked aisle advance
   useGSAP(
     () => {
-      if (!bgLayerRef.current) return;
+      if (!bgLayerRef.current || !scrollZoomRef.current) return;
 
       gsap.fromTo(
         bgLayerRef.current,
-        { scale: 1.04 },
+        { scale: 1.03 },
         {
-          scale: 1.13,
+          scale: 1.11,
           duration: 14,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
         }
       );
+
+      // Scroll-driven forward aisle walkthrough
+      gsap.to(scrollZoomRef.current, {
+        scale: 1.16,
+        yPercent: -4,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: document.documentElement,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.7,
+        },
+      });
     },
     { scope: containerRef }
   );
 
-  // Moving mouse UP/DOWN/LEFT/RIGHT moves the aisle perspective & makes shoppers walk
+  // Mouse + Scroll combined shopper stride
   useEffect(() => {
     let walkPhase = 0;
     let lastX = window.innerWidth / 2;
@@ -63,25 +78,25 @@ export function LivingShopBackdrop({
       const deltaDist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
       lastX = e.clientX;
       lastY = e.clientY;
-      walkPhase += Math.min(0.6, deltaDist * 0.025);
+      walkPhase += Math.min(0.65, deltaDist * 0.025);
 
       if (bgLayerRef.current) {
         gsap.to(bgLayerRef.current, {
-          x: nx * -40,
+          x: nx * -42,
           y: ny * -28,
-          rotationY: nx * 3.5,
-          rotationX: ny * -2.6,
+          rotationY: nx * 3.8,
+          rotationX: ny * -2.8,
           duration: 0.9,
           ease: 'power2.out',
         });
       }
 
       const strideBob = Math.sin(walkPhase * 2.6) * 8;
-      const strideTilt = Math.cos(walkPhase * 2.6) * 2.2;
+      const strideTilt = Math.cos(walkPhase * 2.6) * 2.4;
 
       if (mouseShopperNearRef.current) {
         gsap.to(mouseShopperNearRef.current, {
-          x: nx * 95,
+          x: nx * 100,
           y: ny * 65 + strideBob,
           scale: 1 + ny * 0.28,
           rotation: strideTilt,
@@ -92,7 +107,7 @@ export function LivingShopBackdrop({
 
       if (mouseShopperMidRef.current) {
         gsap.to(mouseShopperMidRef.current, {
-          x: nx * -65,
+          x: nx * -68,
           y: ny * -42 - strideBob * 0.7,
           scale: 0.88 - ny * 0.18,
           rotation: -strideTilt * 0.9,
@@ -102,8 +117,39 @@ export function LivingShopBackdrop({
       }
     };
 
+    const handleScrollWalk = () => {
+      const scrollRatio = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);
+      const bob = Math.sin(window.scrollY * 0.045) * 9;
+      const tilt = Math.cos(window.scrollY * 0.045) * 2.2;
+
+      if (mouseShopperNearRef.current) {
+        gsap.to(mouseShopperNearRef.current, {
+          x: scrollRatio * 140,
+          y: bob,
+          scale: 1.05 + scrollRatio * 0.25,
+          rotation: tilt,
+          duration: 0.45,
+          ease: 'power1.out',
+        });
+      }
+      if (mouseShopperMidRef.current) {
+        gsap.to(mouseShopperMidRef.current, {
+          x: -scrollRatio * 110,
+          y: -bob * 0.7,
+          scale: 0.86 + scrollRatio * 0.18,
+          rotation: -tilt,
+          duration: 0.5,
+          ease: 'power1.out',
+        });
+      }
+    };
+
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    window.addEventListener('scroll', handleScrollWalk, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('scroll', handleScrollWalk);
+    };
   }, []);
 
   return (
@@ -113,37 +159,38 @@ export function LivingShopBackdrop({
       className="fixed inset-0 z-0 overflow-hidden bg-stone-950 pointer-events-none select-none"
       style={{ perspective: '1200px' }}
     >
-      {/* Layer A: Uploaded Grocery Market Photo + Optional Video */}
-      <div
-        ref={bgLayerRef}
-        className="absolute -inset-10 will-change-transform"
-        style={{ transformOrigin: '50% 55%' }}
-      >
-        <img
-          src="/media/grocery-market-bg.jpg"
-          alt="Busy neighbourhood grocery market"
-          className={`h-full w-full object-cover object-center transition-opacity duration-700 ${
-            isHero ? 'opacity-85' : 'opacity-65'
-          }`}
-        />
-
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          onCanPlay={() => setVideoReady(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-            videoReady ? (isHero ? 'opacity-85' : 'opacity-65') : 'opacity-0'
-          }`}
+      {/* Layer A: Scroll-Driven + Mouse-Parallax Grocery Market Photo */}
+      <div ref={scrollZoomRef} className="absolute inset-0 will-change-transform">
+        <div
+          ref={bgLayerRef}
+          className="absolute -inset-10 will-change-transform"
+          style={{ transformOrigin: '50% 55%' }}
         >
-          <source src="/media/mudi-shop-loop.mp4" type="video/mp4" />
-        </video>
+          <img
+            src="/media/grocery-market-bg.jpg"
+            alt="Busy neighbourhood grocery market"
+            className={`h-full w-full object-cover object-center transition-opacity duration-700 ${
+              isHero ? 'opacity-85' : 'opacity-65'
+            }`}
+          />
+
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            onCanPlay={() => setVideoReady(true)}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+              videoReady ? (isHero ? 'opacity-85' : 'opacity-65') : 'opacity-0'
+            }`}
+          >
+            <source src="/media/mudi-shop-loop.mp4" type="video/mp4" />
+          </video>
+        </div>
       </div>
 
       {/* Layer B: Blended Moving Shoppers Carrying Paper Shopping Bags */}
       <div className="absolute inset-0 overflow-hidden">
-        {/* Continuous Aisle Walker 1 */}
         <div
           className={`animate-shopper-ltr absolute bottom-[8%] left-0 ${
             isHero ? 'opacity-85' : 'opacity-70'
@@ -152,7 +199,6 @@ export function LivingShopBackdrop({
           <BlendedShopperWithBags scale={1.18} accentHex={theme.secondaryHex} coatColor="#1e293b" />
         </div>
 
-        {/* Continuous Aisle Walker 2 */}
         <div
           className={`animate-shopper-rtl absolute bottom-[19%] left-0 ${
             isHero ? 'opacity-75' : 'opacity-58'
@@ -161,7 +207,6 @@ export function LivingShopBackdrop({
           <BlendedShopperWithBags scale={0.86} accentHex={theme.accentHex} coatColor="#4c1d95" />
         </div>
 
-        {/* Mouse-Driven Walker (moves forward/back & walks when mouse moves up/down) */}
         <div
           ref={mouseShopperNearRef}
           className={`absolute bottom-[6%] left-[24%] will-change-transform ${
@@ -181,7 +226,7 @@ export function LivingShopBackdrop({
         </div>
       </div>
 
-      {/* Layer C: Harmonious Per-Page Color Tint (keeps market clearly visible!) */}
+      {/* Layer C: Harmonious Per-Page Color Tint */}
       <div
         className="absolute inset-0 transition-all duration-700"
         style={{ background: theme.backdropGradient }}
@@ -190,7 +235,6 @@ export function LivingShopBackdrop({
   );
 }
 
-/** Warm-blended walking shopper figure holding paper grocery bags in both hands. */
 function BlendedShopperWithBags({
   scale = 1,
   accentHex = '#f59e0b',
@@ -209,30 +253,21 @@ function BlendedShopperWithBags({
         fill="none"
         className="animate-aisle-bob drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
       >
-        {/* Warm aisle rim glow */}
         <ellipse cx="41" cy="52" rx="25" ry="34" fill={accentHex} fillOpacity="0.14" />
-
-        {/* Head & hair */}
         <circle cx="41" cy="18" r="10" fill="rgba(245, 215, 185, 0.78)" />
         <path
           d="M31 18C31 10 35.5 7 41 7C46.5 7 51 10 51 18C48 13.5 34 13.5 31 18Z"
           fill="rgba(30, 27, 24, 0.85)"
         />
-
-        {/* Coat / Top */}
         <path
           d="M27 33C27 29 31 27 41 27C51 27 55 29 55 33L57 76H25L27 33Z"
           fill={coatColor}
           fillOpacity="0.82"
         />
-
-        {/* Striding Legs */}
         <path
           d="M30 76L21 130H29L39 82L49 130H57L49 76H30Z"
           fill="rgba(15, 23, 42, 0.82)"
         />
-
-        {/* Left & Right Arms carrying paper bags */}
         <path
           d="M26 37L15 69"
           stroke={coatColor}
@@ -247,8 +282,6 @@ function BlendedShopperWithBags({
           strokeWidth="5.5"
           strokeLinecap="round"
         />
-
-        {/* Left Kraft Paper Shopping Bag */}
         <path d="M9 68C9 63 18 63 18 68" stroke="rgba(253, 224, 171, 0.9)" strokeWidth="2.2" />
         <rect
           x="4"
@@ -260,8 +293,6 @@ function BlendedShopperWithBags({
           stroke="rgba(254, 243, 199, 0.55)"
           strokeWidth="1"
         />
-
-        {/* Right Kraft Paper Shopping Bag */}
         <path d="M64 68C64 63 73 63 73 68" stroke="rgba(253, 224, 171, 0.9)" strokeWidth="2.2" />
         <rect
           x="60"
@@ -274,8 +305,6 @@ function BlendedShopperWithBags({
           strokeWidth="1"
         />
       </svg>
-
-      {/* Soft floor shadow */}
       <div
         className="-mt-2.5 h-3 w-14 rounded-full bg-black/50 blur-sm"
         style={{ transform: `scale(${scale})` }}
