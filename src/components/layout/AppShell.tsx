@@ -12,6 +12,7 @@ import {
   Menu,
   Mic,
   PackageSearch,
+  Radio,
   ShieldAlert,
   Sparkles,
   Store,
@@ -20,7 +21,6 @@ import {
 import { useShop } from '../../context/ShopContext';
 import { getThemeForPath } from '../../lib/pageThemes';
 import { LivingShopBackdrop } from './LivingShopBackdrop';
-import { PulseBeaconLottie, VoiceWaveLottie } from '../ui/LottieWidgets';
 import { ScrollProgressBar } from '../ui/ScrollProgressBar';
 import { BanglaVoiceDrawer } from '../voice/BanglaVoiceDrawer';
 import { cn } from '../../lib/utils';
@@ -169,12 +169,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               whileTap={{ scale: 0.97 }}
               onClick={() => setVoiceDrawerOpen(true)}
               className={cn(
-                'flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold shadow-lg transition-colors',
+                'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-lg transition-colors',
                 pageTheme.badgeClass
               )}
             >
-              <VoiceWaveLottie className="h-5 w-7" />
-              <Mic className="h-3.5 w-3.5 sm:hidden" />
+              <Mic className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">বাংলা ভয়েস</span>
             </motion.button>
 
@@ -198,9 +197,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <aside className="hidden w-60 shrink-0 lg:block">
           <div className="sticky top-22 space-y-4 rounded-2xl border border-white/10 bg-slate-950/55 p-3 backdrop-blur-xl">
             <div className={cn('rounded-xl border px-3 py-2.5', pageTheme.badgeClass)}>
-              <div className="flex items-center gap-2 text-xs font-semibold">
-                <PulseBeaconLottie className="h-5 w-5 shrink-0" />
-                Live Shop Network
+              <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+                <span className="flex items-center gap-2">
+                  <Radio className="h-4 w-4 shrink-0 animate-pulse" />
+                  Live Shop Network
+                </span>
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                </span>
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
                 14 nearby stores connected in Mirpur 10–11.
