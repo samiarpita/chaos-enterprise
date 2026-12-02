@@ -24,6 +24,7 @@ interface ShopContextValue {
   logout: () => void;
   switchShop: (shopId: ShopId) => void;
   recordSale: (batchId: string, qty: number, via?: string) => void;
+  restockBatch: (batchId: string, qty: number) => void;
   applyRescueDiscount: (batchId: string, discountPct: number) => void;
   acceptExchangeOffer: (offerId: string) => void;
   createExchangeOffer: (batchId: string, qty: number, offerPrice: number) => void;
@@ -91,6 +92,27 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     toast.success(
       `${via}: Recorded ${soldQty} ${target.unit} of ${target.name} (+৳${revenue})`
     );
+  };
+
+  const restockBatch = (batchId: string, qty: number) => {
+    const target = batches.find((b) => b.id === batchId);
+    if (!target || qty <= 0) return;
+
+    setBatches((prev) =>
+      prev.map((b) =>
+        b.id === batchId
+          ? {
+              ...b,
+              quantity: b.quantity + qty,
+              riskLevel: b.riskType === 'Stockout' ? 'Low' : b.riskLevel,
+              riskScore: b.riskType === 'Stockout' ? 25 : b.riskScore,
+              estimatedLossBdt: b.riskType === 'Stockout' ? 0 : b.estimatedLossBdt,
+            }
+          : b
+      )
+    );
+
+    toast.success(`Restocked +${qty} ${target.unit} of ${target.name}`);
   };
 
   const applyRescueDiscount = (batchId: string, discountPct: number) => {
@@ -265,6 +287,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         logout,
         switchShop,
         recordSale,
+        restockBatch,
         applyRescueDiscount,
         acceptExchangeOffer,
         createExchangeOffer,

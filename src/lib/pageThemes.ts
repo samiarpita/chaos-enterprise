@@ -1,6 +1,7 @@
 export type PageThemeKey =
   | 'landing'
   | 'portal'
+  | 'customer'
   | 'dashboard'
   | 'risk'
   | 'rescue'
@@ -44,6 +45,18 @@ export const PAGE_THEMES: Record<PageThemeKey, PageTheme> = {
     badgeClass: 'border-amber-400/35 bg-amber-500/15 text-amber-200',
     navActiveClass: 'from-amber-500/25 to-orange-500/10 text-amber-200 border-amber-400/35',
     buttonGradientClass: 'from-amber-400 via-amber-500 to-orange-400',
+  },
+  customer: {
+    key: 'customer',
+    label: 'Fresh Mint & Warm Coral Buyer',
+    accentHex: '#34d399',
+    secondaryHex: '#fb7185',
+    spotlightRgba: 'rgba(52, 211, 153, 0.17)',
+    backdropGradient:
+      'radial-gradient(circle at 72% 28%, rgba(52,211,153,0.22), transparent 54%), radial-gradient(circle at 24% 78%, rgba(251,113,133,0.14), transparent 48%), linear-gradient(130deg, rgba(8,16,16,0.50) 0%, rgba(12,20,24,0.36) 55%, rgba(8,12,16,0.54) 100%)',
+    badgeClass: 'border-emerald-300/35 bg-emerald-500/15 text-emerald-200',
+    navActiveClass: 'from-emerald-400/25 to-teal-500/10 text-emerald-200 border-emerald-400/35',
+    buttonGradientClass: 'from-emerald-400 via-teal-400 to-amber-300',
   },
   dashboard: {
     key: 'dashboard',
@@ -121,6 +134,7 @@ export const PAGE_THEMES: Record<PageThemeKey, PageTheme> = {
 
 export function getThemeForPath(pathname: string): PageTheme {
   if (pathname.startsWith('/portal')) return PAGE_THEMES.portal;
+  if (pathname.startsWith('/customer')) return PAGE_THEMES.customer;
   if (pathname.startsWith('/dashboard')) return PAGE_THEMES.dashboard;
   if (pathname.startsWith('/risk-radar')) return PAGE_THEMES.risk;
   if (pathname.startsWith('/expiry-rescue')) return PAGE_THEMES.rescue;

@@ -4,6 +4,7 @@ import { ShopProvider } from './context/ShopContext';
 import { AppShell } from './components/layout/AppShell';
 import { LandingPage } from './pages/LandingPage';
 import { PortalPage } from './pages/PortalPage';
+import { CustomerPortalPage } from './pages/CustomerPortalPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { RiskRadarPage } from './pages/RiskRadarPage';
 import { ExpiryRescuePage } from './pages/ExpiryRescuePage';
@@ -29,6 +30,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/portal" element={<PortalPage />} />
+          <Route path="/customer" element={<CustomerPortalPage />} />
           <Route
             path="/dashboard"
             element={

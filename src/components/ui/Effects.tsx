@@ -6,24 +6,45 @@ interface SpotlightCardProps {
   children: React.ReactNode;
   className?: string;
   spotlightColor?: string;
+  enableTilt?: boolean;
   onClick?: () => void;
 }
 
-/** Aceternity-style glassmorphic card with cursor-tracking spotlight + Motion hover lift. */
+/**
+ * Aceternity + Motion glassmorphic card:
+ * - Cursor-tracking radial spotlight glow
+ * - Subtle 3D magnetic tilt on mouse move
+ * - Smooth spring lift on hover
+ */
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = 'rgba(16, 185, 129, 0.16)',
+  spotlightColor = 'rgba(16, 185, 129, 0.18)',
+  enableTilt = false,
   onClick,
 }: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [hovered, setHovered] = useState(false);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
-    setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setPos({ x, y });
+
+    if (enableTilt) {
+      const nx = x / rect.width - 0.5;
+      const ny = y / rect.height - 0.5;
+      setTilt({ rx: ny * -6, ry: nx * 6 });
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setHovered(false);
+    setTilt({ rx: 0, ry: 0 });
   };
 
   return (
@@ -32,10 +53,16 @@ export function SpotlightCard({
       onClick={onClick}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      whileHover={{ y: -3, transition: { duration: 0.2, ease: 'easeOut' } }}
+      onMouseLeave={handleMouseLeave}
+      animate={{
+        rotateX: tilt.rx,
+        rotateY: tilt.ry,
+        y: hovered ? -4 : 0,
+      }}
+      transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+      style={{ transformStyle: 'preserve-3d', perspective: 900 }}
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-white/12 bg-slate-950/55 backdrop-blur-xl shadow-2xl shadow-black/40 transition-colors hover:border-white/25',
+        'relative overflow-hidden rounded-2xl border border-white/12 bg-slate-950/60 backdrop-blur-xl shadow-2xl shadow-black/45 transition-colors hover:border-white/28',
         onClick && 'cursor-pointer',
         className
       )}
@@ -44,7 +71,7 @@ export function SpotlightCard({
         className="pointer-events-none absolute -inset-px transition-opacity duration-300"
         style={{
           opacity: hovered ? 1 : 0,
-          background: `radial-gradient(420px circle at ${pos.x}px ${pos.y}px, ${spotlightColor}, transparent 65%)`,
+          background: `radial-gradient(460px circle at ${pos.x}px ${pos.y}px, ${spotlightColor}, transparent 65%)`,
         }}
       />
       <div className="relative z-10">{children}</div>
@@ -143,5 +170,26 @@ export function NumberTicker({
       {display.toLocaleString('en-BD')}
       {suffix}
     </span>
+  );
+}
+
+/** Smooth horizontal live marquee ticker for real-time store & cluster updates. */
+export function LiveTickerBar({ items }: { items: string[] }) {
+  const doubled = [...items, ...items];
+  return (
+    <div className="relative overflow-hidden rounded-xl border border-emerald-400/20 bg-slate-950/70 py-2 backdrop-blur-md">
+      <motion.div
+        className="flex w-max gap-8 whitespace-nowrap px-4 text-xs font-medium text-slate-200"
+        animate={{ x: ['0%', '-50%'] }}
+        transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+      >
+        {doubled.map((text, idx) => (
+          <span key={idx} className="inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            {text}
+          </span>
+        ))}
+      </motion.div>
+    </div>
   );
 }

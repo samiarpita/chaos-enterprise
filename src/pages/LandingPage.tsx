@@ -90,6 +90,16 @@ export function LandingPage() {
             type="button"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
+            onClick={() => navigate('/customer')}
+            className="hidden rounded-xl border border-white/20 bg-slate-900/60 px-3.5 py-2 text-xs font-semibold text-emerald-200 backdrop-blur-md transition hover:border-emerald-400/45 sm:inline-flex"
+          >
+            Customer Portal
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => navigate('/portal')}
             className={`flex items-center gap-2 rounded-xl bg-gradient-to-r ${theme.buttonGradientClass} px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20`}
           >
@@ -137,6 +147,16 @@ export function LandingPage() {
               type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
+              onClick={() => navigate('/customer')}
+              className="rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-5 py-3.5 text-sm font-semibold text-emerald-100 backdrop-blur-md transition hover:bg-emerald-500/25"
+            >
+              Customer Check &amp; Deals
+            </motion.button>
+
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => navigate('/dashboard')}
               className="rounded-xl border border-white/20 bg-slate-900/55 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-emerald-400/40 hover:bg-slate-900/80"
             >
@@ -151,22 +171,27 @@ export function LandingPage() {
                 icon: ShieldCheck,
                 title: 'AI Risk Radar',
                 desc: 'Flags expiry & stockout ৳ exposure early',
+                to: '/risk-radar',
               },
               {
                 icon: Leaf,
                 title: 'Expiry Rescue',
                 desc: 'Smart discount & bundle recovery plans',
+                to: '/expiry-rescue',
               },
               {
                 icon: TrendingUp,
                 title: 'Stock Exchange',
                 desc: 'Shop-to-shop surplus stock sharing',
+                to: '/stock-exchange',
               },
             ].map((item) => {
               const Icon = item.icon;
               return (
                 <SpotlightCard
                   key={item.title}
+                  enableTilt
+                  onClick={() => navigate(item.to)}
                   spotlightColor={theme.spotlightRgba}
                   className="p-4"
                 >
