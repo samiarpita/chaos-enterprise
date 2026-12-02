@@ -26,6 +26,18 @@ interface ShopContextValue {
   recordSale: (batchId: string, qty: number, via?: string) => void;
   applyRescueDiscount: (batchId: string, discountPct: number) => void;
   acceptExchangeOffer: (offerId: string) => void;
+  createExchangeOffer: (batchId: string, qty: number, offerPrice: number) => void;
+  addProductBatch: (input: {
+    name: string;
+    category: ProductBatch['category'];
+    barcode: string;
+    supplier: string;
+    quantity: number;
+    unit: string;
+    purchasePrice: number;
+    sellingPrice: number;
+    daysUntilExpiry: number;
+  }) => void;
 }
 
 const ShopContext = createContext<ShopContextValue | null>(null);
@@ -159,6 +171,84 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
+  const createExchangeOffer = (batchId: string, qty: number, offerPrice: number) => {
+    const batch = batches.find((b) => b.id === batchId);
+    if (!batch || qty <= 0 || qty > batch.quantity) return;
+
+    if (batch.daysUntilExpiry <= 2) {
+      toast.error('Safety Lock: Expired or <48h batches cannot be listed for exchange.');
+      return;
+    }
+
+    const targetShopId: ShopId = batch.shopId === 'shop-a' ? 'shop-b' : 'shop-a';
+    const fromShop = shops[batch.shopId];
+
+    const newOffer: ExchangeOffer = {
+      id: `EX-${Date.now().toString().slice(-4)}`,
+      fromShopId: batch.shopId,
+      fromShopName: fromShop.name,
+      fromArea: fromShop.area.split(',')[0],
+      toShopId: targetShopId,
+      productName: batch.name,
+      batchId: batch.id,
+      quantity: qty,
+      unit: batch.unit,
+      offerPricePerUnit: offerPrice,
+      normalWholesalePrice: batch.purchasePrice,
+      daysUntilExpiry: batch.daysUntilExpiry,
+      distanceKm: 0.6,
+      status: 'Available',
+    };
+
+    setExchangeOffers((prev) => [newOffer, ...prev]);
+    toast.success(
+      `Listed ${qty} ${batch.unit} of ${batch.name} for ${shops[targetShopId].name}!`
+    );
+  };
+
+  const addProductBatch = (input: {
+    name: string;
+    category: ProductBatch['category'];
+    barcode: string;
+    supplier: string;
+    quantity: number;
+    unit: string;
+    purchasePrice: number;
+    sellingPrice: number;
+    daysUntilExpiry: number;
+  }) => {
+    const expiryDateObj = new Date(Date.now() + input.daysUntilExpiry * 86400000);
+    const expiryDate = expiryDateObj.toISOString().split('T')[0];
+    const isNearExpiry = input.daysUntilExpiry <= 10;
+
+    const newBatch: ProductBatch = {
+      id: `B-${Date.now().toString().slice(-3)}`,
+      shopId: activeShopId,
+      name: input.name,
+      banglaName: input.name,
+      category: input.category,
+      barcode: input.barcode || '8941100999001',
+      supplier: input.supplier || 'Local FMCG Distributor',
+      quantity: input.quantity,
+      unit: input.unit || 'units',
+      purchasePrice: input.purchasePrice,
+      sellingPrice: input.sellingPrice,
+      expiryDate,
+      daysUntilExpiry: input.daysUntilExpiry,
+      dailySalesVelocity: 1.5,
+      riskLevel: isNearExpiry ? 'High' : 'Low',
+      riskScore: isNearExpiry ? 78 : 22,
+      riskType: isNearExpiry ? 'Expiry' : 'Healthy',
+      estimatedLossBdt: isNearExpiry ? Math.round(input.quantity * input.purchasePrice * 0.4) : 0,
+      riskReason: isNearExpiry
+        ? `Added with ${input.daysUntilExpiry} days remaining before expiry; monitor sell-through.`
+        : 'Newly logged batch with healthy shelf coverage.',
+    };
+
+    setBatches((prev) => [newBatch, ...prev]);
+    toast.success(`Added ${input.quantity} ${newBatch.unit} of ${input.name} to ${shops[activeShopId].name}`);
+  };
+
   return (
     <ShopContext.Provider
       value={{
@@ -177,6 +267,8 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         recordSale,
         applyRescueDiscount,
         acceptExchangeOffer,
+        createExchangeOffer,
+        addProductBatch,
       }}
     >
       {children}

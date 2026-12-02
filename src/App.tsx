@@ -7,7 +7,9 @@ import { PortalPage } from './pages/PortalPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { RiskRadarPage } from './pages/RiskRadarPage';
 import { ExpiryRescuePage } from './pages/ExpiryRescuePage';
-import { ComingSoonStage } from './pages/ComingSoonStage';
+import { StockExchangePage } from './pages/StockExchangePage';
+import { InventoryPage } from './pages/InventoryPage';
+import { ForecastPage } from './pages/ForecastPage';
 
 export function App() {
   return (
@@ -55,12 +57,7 @@ export function App() {
             path="/stock-exchange"
             element={
               <AppShell>
-                <ComingSoonStage
-                  stepNumber={5}
-                  title="Neighbourhood Stock Exchange"
-                  description="Shop A <-> Shop B live surplus matching and transfer confirmation with expired-product safety lock."
-                  plannedEffects="Ocean Cyan & Indigo theme + interactive network route"
-                />
+                <StockExchangePage />
               </AppShell>
             }
           />
@@ -68,12 +65,7 @@ export function App() {
             path="/inventory"
             element={
               <AppShell>
-                <ComingSoonStage
-                  stepNumber={6}
-                  title="Smart Batch Inventory & Anomaly Check"
-                  description="FIFO batch expiry tracking, barcode scan simulator with laser sweep, and supplier anomaly flagging."
-                  plannedEffects="Violet & Slate theme + Aceternity spotlight rows + scanner modal"
-                />
+                <InventoryPage />
               </AppShell>
             }
           />
@@ -81,12 +73,7 @@ export function App() {
             path="/forecast"
             element={
               <AppShell>
-                <ComingSoonStage
-                  stepNumber={7}
-                  title="Demand Forecast & Bangla Voice Drawer"
-                  description="Recharts animated weekly/weekend demand curves + interactive Bangla voice-to-stock confirmation drawer."
-                  plannedEffects="Golden Amber & Cyan theme + Recharts curves + Bangla voice drawer"
-                />
+                <ForecastPage />
               </AppShell>
             }
           />

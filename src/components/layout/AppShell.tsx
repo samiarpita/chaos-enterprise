@@ -19,6 +19,7 @@ import { useShop } from '../../context/ShopContext';
 import { getThemeForPath } from '../../lib/pageThemes';
 import { LivingShopBackdrop } from './LivingShopBackdrop';
 import { PulseBeaconLottie, VoiceWaveLottie } from '../ui/LottieWidgets';
+import { BanglaVoiceDrawer } from '../voice/BanglaVoiceDrawer';
 import { cn } from '../../lib/utils';
 
 const ThreeDAmbientBackdrop = lazy(() =>
@@ -318,6 +319,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </AnimatePresence>
         </main>
       </div>
+
+      {/* Global Bangla Voice Assistant Drawer */}
+      <BanglaVoiceDrawer />
     </div>
   );
 }

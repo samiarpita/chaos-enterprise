@@ -1,4 +1,5 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import gsap from 'gsap';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
@@ -175,18 +176,64 @@ function AmbientGeometryCluster({ themeKey, accentHex, secondaryHex }: SceneProp
   );
 }
 
+const BLENDED_BACKDROP_IMAGES: Partial<Record<PageThemeKey, string>> = {
+  risk: '/media/risk-observatory-bg.jpg',
+  forecast: '/media/forecast-ai-bg.jpg',
+  inventory: '/media/inventory-cart-bg.jpg',
+};
+
 /**
  * Live React Three Fiber 3D Background for feature pages
  * (Risk Radar, Expiry Rescue, Stock Exchange, Inventory, Demand Forecast).
  */
 export function ThreeDAmbientBackdrop({ themeKey }: { themeKey: PageThemeKey }) {
   const theme = PAGE_THEMES[themeKey];
+  const blendedBgRef = useRef<HTMLImageElement>(null);
+  const bgImageSrc = BLENDED_BACKDROP_IMAGES[themeKey];
+
+  useEffect(() => {
+    if (!bgImageSrc || !blendedBgRef.current) return;
+
+    const tween = gsap.fromTo(
+      blendedBgRef.current,
+      { scale: 1.03 },
+      { scale: 1.1, duration: 15, repeat: -1, yoyo: true, ease: 'sine.inOut' }
+    );
+
+    const onMove = (e: MouseEvent) => {
+      if (!blendedBgRef.current) return;
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      gsap.to(blendedBgRef.current, {
+        x: nx * -24,
+        y: ny * -16,
+        duration: 1.0,
+        ease: 'power2.out',
+      });
+    };
+
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => {
+      tween.kill();
+      window.removeEventListener('mousemove', onMove);
+    };
+  }, [bgImageSrc]);
 
   return (
     <div
       aria-hidden="true"
       className="fixed inset-0 z-0 overflow-hidden bg-slate-950 pointer-events-none select-none"
     >
+      {/* Blended page-specific atmospheric image (Risk Radar, Forecast, Inventory) */}
+      {bgImageSrc && (
+        <img
+          ref={blendedBgRef}
+          src={bgImageSrc}
+          alt=""
+          className="absolute -inset-6 h-[calc(100%+3rem)] w-[calc(100%+3rem)] object-cover object-center opacity-40 blur-[1.2px] will-change-transform"
+        />
+      )}
+
       {/* Atmospheric theme radial glow */}
       <div
         className="absolute inset-0 transition-all duration-700"
@@ -198,7 +245,7 @@ export function ThreeDAmbientBackdrop({ themeKey }: { themeKey: PageThemeKey }) 
         camera={{ position: [0, 0, 6.5], fov: 48 }}
         dpr={[1, 1.5]}
         gl={{ alpha: true, antialias: true }}
-        className="h-full w-full"
+        className="relative z-10 h-full w-full"
       >
         <ambientLight intensity={0.65} />
         <directionalLight position={[5, 5, 4]} intensity={1.4} color="#f8fafc" />
