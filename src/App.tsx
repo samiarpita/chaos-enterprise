@@ -5,6 +5,8 @@ import { AppShell } from './components/layout/AppShell';
 import { LandingPage } from './pages/LandingPage';
 import { PortalPage } from './pages/PortalPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { RiskRadarPage } from './pages/RiskRadarPage';
+import { ExpiryRescuePage } from './pages/ExpiryRescuePage';
 import { ComingSoonStage } from './pages/ComingSoonStage';
 
 export function App() {
@@ -37,12 +39,7 @@ export function App() {
             path="/risk-radar"
             element={
               <AppShell>
-                <ComingSoonStage
-                  stepNumber={3}
-                  title="AI Retail Risk Radar"
-                  description="Proactive Stockout, Overstock, and Expiry risk detection with explainable risk scores and estimated ৳ financial loss."
-                  plannedEffects="Crimson & Amber theme + Three.js 3D radar + GSAP gauge sweep"
-                />
+                <RiskRadarPage />
               </AppShell>
             }
           />
@@ -50,12 +47,7 @@ export function App() {
             path="/expiry-rescue"
             element={
               <AppShell>
-                <ComingSoonStage
-                  stepNumber={4}
-                  title="Dynamic Dead-Stock & Expiry Rescue"
-                  description="Actionable markdown %, combo bundles, and surplus transfer recommendations with live Taka recovery simulation."
-                  plannedEffects="Teal & Lime theme + Motion shared-layout transitions"
-                />
+                <ExpiryRescuePage />
               </AppShell>
             }
           />

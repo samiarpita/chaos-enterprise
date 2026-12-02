@@ -1,11 +1,14 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import Lenis from 'lenis';
 import { motion } from 'motion/react';
 import {
+  AlertTriangle,
+  ArrowLeftRight,
   ArrowRight,
+  CheckCircle2,
   Leaf,
   Radio,
   ShieldCheck,
@@ -14,16 +17,10 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { LivingShopBackdrop } from '../components/layout/LivingShopBackdrop';
-import { ShimmerText, SpotlightCard } from '../components/ui/Effects';
+import { BorderBeam, ShimmerText, SpotlightCard } from '../components/ui/Effects';
 import { PAGE_THEMES } from '../lib/pageThemes';
 
 gsap.registerPlugin(useGSAP);
-
-const HeroOrbitalScene = lazy(() =>
-  import('../components/three/HeroOrbitalScene').then((m) => ({
-    default: m.HeroOrbitalScene,
-  }))
-);
 
 export function LandingPage() {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -184,36 +181,100 @@ export function LandingPage() {
           </div>
         </div>
 
-        {/* Right: Mouse-Following 3D Retail Orbital Node */}
+        {/* Right: Authentic Live MudiMitra Product Preview Card */}
         <div className="hero-reveal lg:col-span-5">
-          <div className="relative overflow-hidden rounded-3xl border border-white/12 bg-slate-950/45 p-4 backdrop-blur-xl shadow-2xl">
-            <div className="mb-2 flex items-center justify-between px-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 px-3 py-1 text-[11px] text-slate-200">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                Move cursor up/down to animate scene &amp; aisles
-              </span>
-            </div>
-            <Suspense
-              fallback={
-                <div className="flex h-[360px] items-center justify-center text-sm text-slate-300">
-                  Loading 3D retail core...
+          <div className="relative rounded-3xl p-[1px]">
+            <BorderBeam />
+            <div className="relative z-10 space-y-3.5 rounded-3xl border border-white/12 bg-slate-950/70 p-5 backdrop-blur-2xl shadow-2xl">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                    Live Store Intelligence
+                  </p>
+                  <h2 className="font-display text-lg font-bold text-white">
+                    Rahman Store • Mirpur 10
+                  </h2>
                 </div>
-              }
-            >
-              <HeroOrbitalScene />
-            </Suspense>
-            <div className="mt-2 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-slate-900/60 p-3 text-center">
-              <div>
-                <p className="font-display text-lg font-bold text-emerald-300">14</p>
-                <p className="text-[11px] text-slate-400">Nearby Shops</p>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  Active
+                </span>
               </div>
-              <div>
-                <p className="font-display text-lg font-bold text-amber-300">৳4,280</p>
-                <p className="text-[11px] text-slate-400">Saved / Shop</p>
-              </div>
-              <div>
-                <p className="font-display text-lg font-bold text-white">94%</p>
-                <p className="text-[11px] text-slate-400">Stock Health</p>
+
+              {/* Preview 1: Mini Risk Alert */}
+              <motion.div
+                whileHover={{ x: 3 }}
+                onClick={() => navigate('/risk-radar')}
+                className="cursor-pointer rounded-2xl border border-rose-400/30 bg-rose-950/30 p-3.5 transition hover:border-rose-400/55"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-200">
+                    <AlertTriangle className="h-3.5 w-3.5 text-rose-400" />
+                    High Expiry Risk Detected
+                  </span>
+                  <span className="font-display text-xs font-bold text-rose-300">
+                    Est. Loss ৳340
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-200">
+                  Olympic Biscuit (25 pkts) • Only ~8 pkts likely to sell in 5 days
+                </p>
+              </motion.div>
+
+              {/* Preview 2: Dynamic Expiry Rescue Action */}
+              <motion.div
+                whileHover={{ x: 3 }}
+                onClick={() => navigate('/expiry-rescue')}
+                className="cursor-pointer rounded-2xl border border-teal-400/30 bg-teal-950/30 p-3.5 transition hover:border-teal-400/55"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-200">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-lime-400" />
+                    Rescue Recommendation
+                  </span>
+                  <span className="font-display text-xs font-bold text-lime-300">
+                    Recover +৳245
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-200">
+                  Apply 12% shelf markdown (৳22/pkt) to clear stock before expiry
+                </p>
+              </motion.div>
+
+              {/* Preview 3: Neighbourhood Stock Exchange Match */}
+              <motion.div
+                whileHover={{ x: 3 }}
+                onClick={() => navigate('/stock-exchange')}
+                className="cursor-pointer rounded-2xl border border-sky-400/30 bg-sky-950/30 p-3.5 transition hover:border-sky-400/55"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-200">
+                    <ArrowLeftRight className="h-3.5 w-3.5 text-sky-400" />
+                    Stock Exchange Match • 0.6 km
+                  </span>
+                  <span className="rounded-md bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-200">
+                    15 Packs
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-200">
+                  Rahman Store → Karim Varieties: Maggi Noodles surplus transfer
+                </p>
+              </motion.div>
+
+              {/* Bottom KPI Summary */}
+              <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-slate-900/65 p-3 text-center">
+                <div>
+                  <p className="font-display text-lg font-bold text-emerald-300">14</p>
+                  <p className="text-[11px] text-slate-400">Nearby Shops</p>
+                </div>
+                <div>
+                  <p className="font-display text-lg font-bold text-amber-300">৳4,280</p>
+                  <p className="text-[11px] text-slate-400">Saved / Shop</p>
+                </div>
+                <div>
+                  <p className="font-display text-lg font-bold text-white">94%</p>
+                  <p className="text-[11px] text-slate-400">Stock Health</p>
+                </div>
               </div>
             </div>
           </div>
@@ -222,4 +283,3 @@ export function LandingPage() {
     </div>
   );
 }
-

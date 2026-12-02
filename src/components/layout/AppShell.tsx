@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import Lenis from 'lenis';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  Activity,
   ArrowLeftRight,
   BarChart3,
   LayoutDashboard,
@@ -18,7 +18,14 @@ import {
 import { useShop } from '../../context/ShopContext';
 import { getThemeForPath } from '../../lib/pageThemes';
 import { LivingShopBackdrop } from './LivingShopBackdrop';
+import { PulseBeaconLottie, VoiceWaveLottie } from '../ui/LottieWidgets';
 import { cn } from '../../lib/utils';
+
+const ThreeDAmbientBackdrop = lazy(() =>
+  import('../three/ThreeDAmbientBackdrop').then((m) => ({
+    default: m.ThreeDAmbientBackdrop,
+  }))
+);
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -42,6 +49,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
 
   const pageTheme = getThemeForPath(location.pathname);
+  const isShopPhotoBackdrop = location.pathname.startsWith('/dashboard');
+
+  // Smooth scrolling via Lenis across workspace pages (modals opt out via data-lenis-prevent)
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+    });
+
+    let rafId: number;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
   const handleBackToPortal = () => {
     logout();
@@ -50,8 +78,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative min-h-screen text-slate-100">
-      {/* Persistent Living Blended Grocery Shop & Moving Shoppers Background */}
-      <LivingShopBackdrop intensity="dashboard" themeKey={pageTheme.key} />
+      {/* Grocery photo + walking shoppers ONLY on Dashboard (and Landing/Portal); live R3F 3D on all other pages */}
+      {isShopPhotoBackdrop ? (
+        <LivingShopBackdrop intensity="dashboard" themeKey={pageTheme.key} />
+      ) : (
+        <Suspense fallback={<div className="fixed inset-0 z-0 bg-slate-950" />}>
+          <ThreeDAmbientBackdrop themeKey={pageTheme.key} />
+        </Suspense>
+      )}
 
       {/* Top Glass Header */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/60 backdrop-blur-xl">
@@ -126,11 +160,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               whileTap={{ scale: 0.97 }}
               onClick={() => setVoiceDrawerOpen(true)}
               className={cn(
-                'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-lg transition-colors',
+                'flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold shadow-lg transition-colors',
                 pageTheme.badgeClass
               )}
             >
-              <Mic className="h-3.5 w-3.5" />
+              <VoiceWaveLottie className="h-5 w-7" />
+              <Mic className="h-3.5 w-3.5 sm:hidden" />
               <span className="hidden sm:inline">বাংলা ভয়েস</span>
             </motion.button>
 
@@ -155,7 +190,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="sticky top-22 space-y-4 rounded-2xl border border-white/10 bg-slate-950/55 p-3 backdrop-blur-xl">
             <div className={cn('rounded-xl border px-3 py-2.5', pageTheme.badgeClass)}>
               <div className="flex items-center gap-2 text-xs font-semibold">
-                <Activity className="h-3.5 w-3.5 animate-pulse" />
+                <PulseBeaconLottie className="h-5 w-5 shrink-0" />
                 Live Shop Network
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
