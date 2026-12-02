@@ -148,7 +148,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 sm:px-6">
+      {/* Main Content Layout */}
+      <div className="relative z-10 mx-auto flex max-w-7xl gap-6 px-4 py-6 sm:px-6">
         {/* Desktop Sidebar */}
         <aside className="hidden w-60 shrink-0 lg:block">
           <div className="sticky top-22 space-y-4 rounded-2xl border border-white/10 bg-slate-950/55 p-3 backdrop-blur-xl">
