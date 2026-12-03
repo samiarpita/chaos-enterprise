@@ -17,43 +17,45 @@ function ScrollReactiveSparkleField({ accentHex, secondaryHex }: SparkleFieldPro
   useFrame((state) => {
     if (!groupRef.current) return;
     const scrollProgress = Math.min(1, window.scrollY / 900);
-    const targetX = state.pointer.y * 0.22 + scrollProgress * 0.45;
-    const targetY = state.pointer.x * 0.35 + scrollProgress * 1.1;
+    const targetX = state.pointer.y * 0.08 + scrollProgress * 0.22;
+    const targetY = state.pointer.x * 0.14 + scrollProgress * 0.45;
 
     groupRef.current.rotation.x = THREE.MathUtils.lerp(
       groupRef.current.rotation.x,
       targetX,
-      0.05
+      0.025
     );
     groupRef.current.rotation.y = THREE.MathUtils.lerp(
       groupRef.current.rotation.y,
-      targetY + state.clock.elapsedTime * 0.05,
-      0.05
+      targetY + state.clock.elapsedTime * 0.012,
+      0.025
     );
     groupRef.current.position.z = THREE.MathUtils.lerp(
       groupRef.current.position.z,
-      scrollProgress * 1.3,
-      0.05
+      scrollProgress * 0.65,
+      0.025
     );
   });
 
   return (
     <group ref={groupRef}>
       <Sparkles
-        count={75}
+        count={65}
         scale={[12, 7, 5]}
-        size={2.6}
-        speed={0.45}
+        size={2.2}
+        speed={0.12}
+        noise={0.4}
         color={accentHex}
-        opacity={0.68}
+        opacity={0.58}
       />
       <Sparkles
-        count={45}
+        count={38}
         scale={[10, 6, 4]}
-        size={2.0}
-        speed={0.32}
+        size={1.7}
+        speed={0.08}
+        noise={0.35}
         color={secondaryHex}
-        opacity={0.52}
+        opacity={0.42}
       />
     </group>
   );
