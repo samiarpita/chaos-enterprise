@@ -26,6 +26,8 @@ interface ShopContextValue {
   recordSale: (batchId: string, qty: number, via?: string) => void;
   restockBatch: (batchId: string, qty: number) => void;
   applyRescueDiscount: (batchId: string, discountPct: number) => void;
+  claimExpiredReturn: (batchId: string) => void;
+  writeOffExpired: (batchId: string) => void;
   acceptExchangeOffer: (offerId: string) => void;
   createExchangeOffer: (batchId: string, qty: number, offerPrice: number) => void;
   addProductBatch: (input: {
@@ -69,6 +71,11 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   const recordSale = (batchId: string, qty: number, via = 'Manual') => {
     const target = batches.find((b) => b.id === batchId);
     if (!target || qty <= 0) return;
+
+    if (target.daysUntilExpiry <= 0) {
+      toast.error(`Safety Lock: ${target.name} is expired and cannot be sold!`);
+      return;
+    }
 
     const soldQty = Math.min(target.quantity, qty);
     const revenue = soldQty * target.sellingPrice;
@@ -119,6 +126,11 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     const target = batches.find((b) => b.id === batchId);
     if (!target) return;
 
+    if (target.daysUntilExpiry <= 0) {
+      toast.error('Safety Lock: Expired batches cannot be discounted for sale.');
+      return;
+    }
+
     const savedEst = Math.round(target.estimatedLossBdt * 0.72);
     setBatches((prev) =>
       prev.map((b) =>
@@ -144,6 +156,59 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
 
     toast.success(
       `Applied ${discountPct}% rescue promo on ${target.name} (~৳${savedEst} loss prevented)`
+    );
+  };
+
+  const claimExpiredReturn = (batchId: string) => {
+    const target = batches.find((b) => b.id === batchId);
+    if (!target || target.daysUntilExpiry > 0 || target.expiredStatus !== 'Quarantined') return;
+
+    const claimCredit = Math.round(target.quantity * target.purchasePrice * 0.7);
+    setBatches((prev) =>
+      prev.map((b) =>
+        b.id === batchId
+          ? {
+              ...b,
+              quantity: 0,
+              expiredStatus: 'ReturnClaimed',
+              estimatedLossBdt: Math.max(0, b.estimatedLossBdt - claimCredit),
+            }
+          : b
+      )
+    );
+
+    setShops((prev) => ({
+      ...prev,
+      [target.shopId]: {
+        ...prev[target.shopId],
+        lossesPreventedBdt: prev[target.shopId].lossesPreventedBdt + claimCredit,
+      },
+    }));
+
+    toast.success(
+      `Return Claim #RC-${batchId} logged for ${target.supplier} (~৳${claimCredit} credit recovered)`
+    );
+  };
+
+  const writeOffExpired = (batchId: string) => {
+    const target = batches.find((b) => b.id === batchId);
+    if (!target || target.daysUntilExpiry > 0 || target.expiredStatus !== 'Quarantined') return;
+
+    setBatches((prev) =>
+      prev.map((b) =>
+        b.id === batchId
+          ? {
+              ...b,
+              quantity: 0,
+              expiredStatus: 'WrittenOff',
+            }
+          : b
+      )
+    );
+
+    toast(
+      `Safely written off ${target.name}; next reorder quantity automatically reduced.`,
+      { icon: '🗑️' }
     );
   };
 
@@ -289,6 +354,8 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         recordSale,
         restockBatch,
         applyRescueDiscount,
+        claimExpiredReturn,
+        writeOffExpired,
         acceptExchangeOffer,
         createExchangeOffer,
         addProductBatch,

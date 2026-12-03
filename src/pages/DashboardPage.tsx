@@ -263,13 +263,15 @@ export function DashboardPage() {
                       <div>
                         <p className="text-sm font-bold text-white">{batch.name}</p>
                         <p className="mt-0.5 text-xs text-slate-400">
-                          {batch.category} • Price {formatBDT(batch.sellingPrice)} • Exp:{' '}
+                          {batch.category} • Price {formatBDT(batch.sellingPrice)} •{' '}
                           <span
                             className={
                               batch.daysUntilExpiry <= 7 ? 'font-semibold text-rose-300' : ''
                             }
                           >
-                            {batch.daysUntilExpiry}d left
+                            {batch.daysUntilExpiry <= 0
+                              ? `EXPIRED (${Math.abs(batch.daysUntilExpiry)}d ago)`
+                              : `Exp: ${batch.daysUntilExpiry}d left`}
                           </span>
                         </p>
                       </div>
@@ -311,6 +313,20 @@ export function DashboardPage() {
                   </div>
 
                   {/* Interactive Counter Actions */}
+                  {batch.daysUntilExpiry <= 0 ? (
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-400/35 bg-rose-950/35 px-3 py-2 text-xs">
+                      <span className="font-bold text-rose-200">
+                        Safety Lock: Expired Batch
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/expiry-rescue')}
+                        className="font-semibold text-amber-300 hover:underline"
+                      >
+                        Return / Write-Off →
+                      </button>
+                    </div>
+                  ) : (
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <motion.button
                       type="button"
@@ -342,6 +358,7 @@ export function DashboardPage() {
                       +10
                     </motion.button>
                   </div>
+                  )}
                 </motion.div>
               );
             })}
@@ -405,9 +422,20 @@ export function DashboardPage() {
 
               <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300">
-                  <Clock className="h-3.5 w-3.5" /> {item.daysUntilExpiry}d left
+                  <Clock className="h-3.5 w-3.5" />{' '}
+                  {item.daysUntilExpiry <= 0
+                    ? `Expired ${Math.abs(item.daysUntilExpiry)}d ago`
+                    : `${item.daysUntilExpiry}d left`}
                 </span>
-                {item.recommendedDiscountPct && !item.rescuedDiscountApplied ? (
+                {item.daysUntilExpiry <= 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/expiry-rescue')}
+                    className="rounded-lg bg-rose-500/25 px-3 py-1 text-[11px] font-bold text-rose-200 hover:bg-rose-500/35"
+                  >
+                    Quarantine / Return →
+                  </button>
+                ) : item.recommendedDiscountPct && !item.rescuedDiscountApplied ? (
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.94 }}

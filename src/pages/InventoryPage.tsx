@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Lock,
   PackageSearch,
   Plus,
   ScanBarcode,
@@ -171,13 +172,20 @@ export function InventoryPage() {
 
       {/* Batch List (FIFO Order) */}
       <div className="space-y-3">
-        {sortedBatches.map((batch, idx) => (
+        {sortedBatches.map((batch) => {
+          const isExpired = batch.daysUntilExpiry <= 0;
+          const firstSellableId = sortedBatches.find((b) => b.daysUntilExpiry > 0)?.id;
+          return (
           <SpotlightCard
             key={batch.id}
             spotlightColor={
-              batch.anomalyFlag ? 'rgba(245, 158, 11, 0.2)' : theme.spotlightRgba
+              isExpired
+                ? 'rgba(244, 63, 94, 0.22)'
+                : batch.anomalyFlag
+                ? 'rgba(245, 158, 11, 0.2)'
+                : theme.spotlightRgba
             }
-            className="inv-reveal p-4 sm:p-5"
+            className={`inv-reveal p-4 sm:p-5 ${isExpired ? 'border-rose-500/40' : ''}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0 flex-1 space-y-1">
@@ -185,11 +193,20 @@ export function InventoryPage() {
                   <span className="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-bold text-slate-300">
                     #{batch.id}
                   </span>
-                  {idx === 0 && (
+                  {isExpired ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/50 bg-rose-500/25 px-2.5 py-0.5 text-[10px] font-bold text-rose-200">
+                      <Lock className="h-3 w-3" />
+                      {batch.expiredStatus === 'ReturnClaimed'
+                        ? 'EXPIRED • RETURN CLAIMED'
+                        : batch.expiredStatus === 'WrittenOff'
+                        ? 'EXPIRED • WRITTEN OFF'
+                        : 'EXPIRED • QUARANTINED'}
+                    </span>
+                  ) : batch.id === firstSellableId ? (
                     <span className="rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
                       FIFO: Sell First
                     </span>
-                  )}
+                  ) : null}
                   <span className="rounded-full border border-violet-400/30 bg-violet-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-violet-200">
                     {batch.category}
                   </span>
@@ -234,25 +251,35 @@ export function InventoryPage() {
                       batch.daysUntilExpiry <= 7 ? 'text-rose-300' : 'text-slate-400'
                     }`}
                   >
-                    Exp: {batch.expiryDate} ({batch.daysUntilExpiry}d left)
+                    {isExpired
+                      ? `Expired ${Math.abs(batch.daysUntilExpiry)}d ago (${batch.expiryDate})`
+                      : `Exp: ${batch.expiryDate} (${batch.daysUntilExpiry}d left)`}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.93 }}
-                    onClick={() => recordSale(batch.id, 1, 'Inventory Counter')}
-                    disabled={batch.quantity === 0}
-                    className="rounded-xl border border-violet-400/40 bg-violet-500/20 px-3.5 py-2 text-xs font-semibold text-violet-100 hover:bg-violet-500/30 disabled:opacity-40"
-                  >
-                    -1 Sold
-                  </motion.button>
+                  {isExpired ? (
+                    <span className="inline-flex items-center gap-1 rounded-xl border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200">
+                      <Lock className="h-3.5 w-3.5" />
+                      Locked
+                    </span>
+                  ) : (
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.93 }}
+                      onClick={() => recordSale(batch.id, 1, 'Inventory Counter')}
+                      disabled={batch.quantity === 0}
+                      className="rounded-xl border border-violet-400/40 bg-violet-500/20 px-3.5 py-2 text-xs font-semibold text-violet-100 hover:bg-violet-500/30 disabled:opacity-40"
+                    >
+                      -1 Sold
+                    </motion.button>
+                  )}
                 </div>
               </div>
             </div>
           </SpotlightCard>
-        ))}
+          );
+        })}
       </div>
 
       {/* Barcode & Anomaly Scan Simulator Modal */}

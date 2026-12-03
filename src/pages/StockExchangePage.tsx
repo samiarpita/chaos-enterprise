@@ -303,7 +303,8 @@ export function StockExchangePage() {
                 >
                   {activeShopBatches.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.name} ({b.quantity} {b.unit} • Exp {b.daysUntilExpiry}d)
+                      {b.name} ({b.quantity} {b.unit} •{' '}
+                      {b.daysUntilExpiry <= 0 ? 'EXPIRED — Locked' : `Exp ${b.daysUntilExpiry}d`})
                     </option>
                   ))}
                 </select>
@@ -336,11 +337,17 @@ export function StockExchangePage() {
                 </div>
               )}
 
+              {selectedBatch && selectedBatch.daysUntilExpiry <= 2 && (
+                <div className="rounded-xl border border-rose-400/40 bg-rose-950/35 px-3 py-2 text-[11px] font-semibold text-rose-200">
+                  Safety Lock Triggered: Expired or &lt;48h batches cannot be listed for transfer.
+                </div>
+              )}
+
               <motion.button
                 type="submit"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
-                disabled={!selectedBatch || selectedBatch.quantity === 0}
+                disabled={!selectedBatch || selectedBatch.quantity === 0 || selectedBatch.daysUntilExpiry <= 2}
                 className={`flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r ${theme.buttonGradientClass} px-4 py-2.5 text-xs font-bold text-slate-950 shadow-lg disabled:opacity-40`}
               >
                 <PlusCircle className="h-4 w-4" />

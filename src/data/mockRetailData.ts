@@ -31,12 +31,13 @@ export interface ProductBatch {
   dailySalesVelocity: number;
   riskLevel: RiskLevel;
   riskScore: number;
-  riskType: 'Expiry' | 'Stockout' | 'Overstock' | 'Healthy';
+  riskType: 'Expiry' | 'Stockout' | 'Overstock' | 'Healthy' | 'Expired';
   estimatedLossBdt: number;
   riskReason: string;
   anomalyFlag?: string;
   recommendedDiscountPct?: number;
   rescuedDiscountApplied?: number;
+  expiredStatus?: 'Quarantined' | 'ReturnClaimed' | 'WrittenOff';
 }
 
 export interface ExchangeOffer {
@@ -197,6 +198,28 @@ export const INITIAL_BATCHES: ProductBatch[] = [
     riskType: 'Healthy',
     estimatedLossBdt: 0,
     riskReason: 'Healthy turnover; neighbourhood demand pulse shows +18% rising demand this week.',
+  },
+  {
+    id: 'B-106',
+    shopId: 'shop-a',
+    name: 'Pran Potata Spicy Biscuit (100g)',
+    banglaName: 'প্রাণ পটেটা স্পাইসি বিস্কুট',
+    category: 'Snacks',
+    barcode: '8941100441109',
+    supplier: 'Mirpur Agro Distributors',
+    quantity: 10,
+    unit: 'packets',
+    purchasePrice: 24,
+    sellingPrice: 30,
+    expiryDate: '2026-12-01',
+    daysUntilExpiry: -2,
+    dailySalesVelocity: 0,
+    riskLevel: 'High',
+    riskScore: 100,
+    riskType: 'Expired',
+    estimatedLossBdt: 240,
+    expiredStatus: 'Quarantined',
+    riskReason: 'Expired 2 days ago. Strictly locked from sale, discounts, and neighbour exchange—claim distributor return or write-off.',
   },
   {
     id: 'B-201',

@@ -154,6 +154,7 @@ export function CustomerPortalPage() {
                 {[
                   { code: '8941100310421', label: 'Olympic Biscuit' },
                   { code: '8941100112008', label: 'Aarong Milk (Flagged)' },
+                  { code: '8941100441109', label: 'Potata (Expired)' },
                   { code: '8941100205116', label: 'Rupchanda Oil' },
                 ].map((sample) => (
                   <button
@@ -175,13 +176,22 @@ export function CustomerPortalPage() {
               {verifiedBatch ? (
                 <div
                   className={`mt-5 rounded-2xl border p-4 text-xs ${
-                    verifiedBatch.anomalyFlag
+                    verifiedBatch.daysUntilExpiry <= 0
+                      ? 'border-rose-500/55 bg-rose-950/45'
+                      : verifiedBatch.anomalyFlag
                       ? 'border-amber-400/45 bg-amber-950/35'
                       : 'border-emerald-400/40 bg-emerald-950/30'
                   }`}
                 >
                   <div className="flex items-center gap-2 font-bold">
-                    {verifiedBatch.anomalyFlag ? (
+                    {verifiedBatch.daysUntilExpiry <= 0 ? (
+                      <>
+                        <AlertTriangle className="h-4 w-4 text-rose-400" />
+                        <span className="text-rose-200">
+                          EXPIRED BATCH — DO NOT BUY (Locked by Store)
+                        </span>
+                      </>
+                    ) : verifiedBatch.anomalyFlag ? (
                       <>
                         <AlertTriangle className="h-4 w-4 text-amber-300" />
                         <span className="text-amber-200">
@@ -211,12 +221,16 @@ export function CustomerPortalPage() {
                       <span className="text-slate-400">Expiry:</span>{' '}
                       <span
                         className={
-                          verifiedBatch.daysUntilExpiry <= 7
+                          verifiedBatch.daysUntilExpiry <= 0
+                            ? 'font-bold text-rose-300'
+                            : verifiedBatch.daysUntilExpiry <= 7
                             ? 'font-semibold text-amber-300'
                             : 'font-semibold text-emerald-300'
                         }
                       >
-                        {verifiedBatch.expiryDate} ({verifiedBatch.daysUntilExpiry} days left)
+                        {verifiedBatch.daysUntilExpiry <= 0
+                          ? `EXPIRED (${verifiedBatch.expiryDate})`
+                          : `${verifiedBatch.expiryDate} (${verifiedBatch.daysUntilExpiry} days left)`}
                       </span>
                     </p>
                     <p>
