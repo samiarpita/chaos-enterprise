@@ -3,6 +3,7 @@
 **AI-Powered Neighbourhood Retail Intelligence & Stock Rescue Network**  
 Built for **Aethermind 2026 — The National Innovation Challenge (BRAC University Computer Club)** by **Team Code & Chaos**.
 
+> **Live Round 1 Prototype:** https://chaos-enterprise.netlify.app/  
 > **Category:** Section 2.3 — Daily Goods (FMCG) and Retail  
 > **Competition Theme:** AI and Software for Social Good with a Sustainable Business Model  
 > **UN SDGs:** Primary — **SDG 12 (Target 12.3)** | Secondary — **SDG 8 (Target 8.3)**  
@@ -44,9 +45,20 @@ Millions of small neighbourhood grocery shops (*mudi dokans*) in Bangladesh rely
 * **Core Framework:** React + Vite + TypeScript + Tailwind CSS
 * **Scroll & Cinematic Choreography:** GSAP (`@gsap/react`) + ScrollTrigger + Lenis
 * **Component & Route Micro-Interactions:** Motion (`motion/react` / Framer Motion)
-* **3D Scenes & Mouse-Reactive Elements:** Three.js (`@react-three/fiber`, `@react-three/drei`) + Spline
-* **UI Effects & Components:** Aceternity UI + Magic UI
+* **3D Scenes & Mouse-Reactive Elements:** Three.js (`@react-three/fiber`, `@react-three/drei`) + Spline Viewer support (`public/scenes/portal-store.splinecode`)
+* **UI Effects & Vector Animations:** Aceternity-style Spotlight & BorderBeam + Magic-style Shimmer & NumberTicker + LottieFiles (`lottie-react`)
 * **Data Visualization & Icons:** Recharts + Lucide React + React Router DOM + React Hot Toast
+
+### Live Prototype Routes (`https://chaos-enterprise.netlify.app/`)
+* `/` — Landing Showcase & Live Store Intelligence Preview
+* `/portal` — Shopkeeper Portal (3D Storefront + Shop A / Shop B Demo Switcher)
+* `/customer` — Lightweight Customer Portal (Barcode/Expiry Verification & Nearby Rescue Deals)
+* `/dashboard` — Main Shop Command Dashboard (Counter Sales, Quick Restock, Risk & Pulse Cards)
+* `/risk-radar` — AI Retail Risk Radar (Explainable Risk Scores & Loss Exposure)
+* `/expiry-rescue` — Dynamic Dead-Stock & Expiry Rescue Engine
+* `/stock-exchange` — Neighbourhood Stock Exchange (Shop A ↔ Shop B Transfers + Safety Lock)
+* `/inventory` — Smart Batch Inventory (FIFO, Barcode Scan Simulator, Anomaly Flags)
+* `/forecast` — 7-Day Demand Forecast & Smart Distributor Restock Advisor + Global Bangla Voice Drawer
 
 ### Planned Round 3 Stack *(To Be Implemented After Dec 11, 12:00 PM)*
 * **Backend:** Python + FastAPI
@@ -60,14 +72,14 @@ Millions of small neighbourhood grocery shops (*mudi dokans*) in Bangladesh rely
 After scaffolding the Vite + React + TypeScript project, install the frontend dependencies:
 
 ```bash
-# Core animation & smooth scroll
-npm install gsap @gsap/react motion lenis
+# Core animation, Lottie & smooth scroll
+npm install gsap @gsap/react motion lenis lottie-react
 
 # 3D scenes & interactive WebGL
 npm install three @react-three/fiber @react-three/drei
 
 # Routing, charts, icons & notifications
-npm install react-router-dom recharts lucide-react react-hot-toast
+npm install react-router-dom recharts lucide-react react-hot-toast clsx tailwind-merge
 
 # Tailwind CSS (Vite plugin)
 npm install tailwindcss @tailwindcss/vite
@@ -95,9 +107,9 @@ Per **Aethermind 2026 Section 7.2**, all external libraries, APIs, media assets,
 | Category | Tools / Libraries / Assets | Usage Purpose |
 | :--- | :--- | :--- |
 | **Frontend Core** | React, Vite, TypeScript, Tailwind CSS, React Router | Static interactive UI & responsive layout |
-| **Animation & 3D** | GSAP, ScrollTrigger, Motion, Lenis, Three.js, React Three Fiber, Drei, Spline | Scroll choreography, micro-interactions, and 3D scenes |
-| **UI & Charts** | Aceternity UI, Magic UI, Recharts, Lucide React, React Hot Toast | Spotlight cards, animated text/borders, charts, and icons |
-| **Background Media** | Optimized looping grocery shop videos / blended photography | Ambient living retail background visuals *(watermarked/attributed if AI-generated)* |
+| **Animation & 3D** | GSAP, ScrollTrigger, Motion, Lenis, Lottie (`lottie-react`), Three.js, React Three Fiber, Drei, Spline Viewer | Scroll choreography, micro-interactions, vector animations, and 3D scenes |
+| **UI & Charts** | Custom Spotlight/Shimmer/BorderBeam effects, Recharts, Lucide React, React Hot Toast | Spotlight cards, animated text/borders, charts, and icons |
+| **Background Media** | Grocery market & retail observatory/cart/forecast backdrop visuals | Ambient retail background visuals *(Rulebook Sec 7.2 attribution)* |
 | **AI Coding Assistance** | Antigravity AI Assistant | Documentation structuring, UI planning, and code assistance |
 
 *(Any backend APIs or ML libraries added during Round 3 after December 11 will be appended to this table.)*
