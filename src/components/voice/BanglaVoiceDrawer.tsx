@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Mic, Send, X } from 'lucide-react';
 import { useShop } from '../../context/ShopContext';
-import { VoiceWaveLottie } from '../ui/LottieWidgets';
 import { formatBDT } from '../../lib/utils';
 
 const PRESET_COMMANDS = [
@@ -71,7 +70,9 @@ export function BanglaVoiceDrawer() {
             {/* Header */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <VoiceWaveLottie className="h-7 w-10" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/15 text-emerald-300">
+                  <Mic className="h-5 w-5" />
+                </div>
                 <div>
                   <h2 className="font-display text-lg font-bold text-white">
                     বাংলা ভয়েস অ্যাসিস্ট্যান্ট

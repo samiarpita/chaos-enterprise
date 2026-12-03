@@ -10,9 +10,9 @@ import {
   Repeat,
   ShoppingBag,
   Sparkles,
+  TimerReset,
 } from 'lucide-react';
 import { NumberTicker, SpotlightCard } from '../components/ui/Effects';
-import { RescueSparkLottie } from '../components/ui/LottieWidgets';
 import { useShop } from '../context/ShopContext';
 import { PAGE_THEMES } from '../lib/pageThemes';
 import { formatBDT } from '../lib/utils';
@@ -56,10 +56,14 @@ export function ExpiryRescuePage() {
     <div ref={pageRef} className="space-y-6">
       {/* Header */}
       <div className="rescue-reveal flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="hidden rounded-2xl border border-teal-400/30 bg-teal-500/15 p-1.5 sm:block">
-            <RescueSparkLottie className="h-11 w-11" />
-          </div>
+        <div className="flex items-start gap-3.5">
+          <motion.div
+            animate={{ rotate: [0, -8, 0] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-teal-400/35 bg-gradient-to-br from-teal-500/25 to-lime-500/20 text-lime-300 shadow-lg shadow-teal-500/15 sm:flex"
+          >
+            <TimerReset className="h-6 w-6" />
+          </motion.div>
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/35 bg-teal-500/15 px-3 py-1 text-xs font-semibold text-teal-200">
               <Sparkles className="h-3.5 w-3.5 text-lime-300" />
