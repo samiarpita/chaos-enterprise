@@ -1,4 +1,4 @@
-import { Suspense, lazy, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -12,18 +12,13 @@ import {
   Store,
 } from 'lucide-react';
 import { LivingShopBackdrop } from '../components/layout/LivingShopBackdrop';
+import { Portal3DStorefront } from '../components/three/Portal3DStorefront';
 import { BorderBeam } from '../components/ui/Effects';
 import { useShop } from '../context/ShopContext';
 import type { ShopId } from '../data/mockRetailData';
 import { PAGE_THEMES } from '../lib/pageThemes';
 
 gsap.registerPlugin(useGSAP);
-
-const Portal3DStorefront = lazy(() =>
-  import('../components/three/Portal3DStorefront').then((m) => ({
-    default: m.Portal3DStorefront,
-  }))
-);
 
 export function PortalPage() {
   const portalRef = useRef<HTMLDivElement>(null);
@@ -93,15 +88,7 @@ export function PortalPage() {
               Sign in as a local retailer to manage batch inventory, spot expiry risks early,
               and trade surplus stock with nearby shops.
             </p>
-            <Suspense
-              fallback={
-                <div className="flex h-[340px] items-center justify-center text-xs text-slate-400">
-                  Loading 3D storefront...
-                </div>
-              }
-            >
-              <Portal3DStorefront />
-            </Suspense>
+            <Portal3DStorefront />
           </div>
         </div>
 
