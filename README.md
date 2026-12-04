@@ -9,13 +9,6 @@ Built for **Aethermind 2026 — The National Innovation Challenge (BRAC Universi
 > **UN SDGs:** Primary — **SDG 12 (Target 12.3)** | Secondary — **SDG 8 (Target 8.3)**  
 > **License:** [MIT License](./LICENSE)
 
----
-
-## Rulebook Compliance Notice (Round 1)
-
-> **Important (Aethermind 2026 Section 3.2 & Section 5.3):**  
-> Prior to **December 11, 2026 at 12:00 PM**, this repository contains **ONLY the Round 1 Static Interactive Frontend Mockup and Project Documentation**.  
-> All backend logic, database schemas, external API integrations, and AI/ML model implementations are strictly deferred until the official **Round 3 10-Day Build Phase (December 11 – December 20, 2026)**.
 
 ---
 
